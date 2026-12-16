@@ -1,0 +1,1012 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ================================================== % 1. PACKAGES % ==================================================
+
+\usepackage[utf8]{inputenc} \usepackage[T1]{fontenc} \usepackage[french]{babel} \usepackage{lmodern}
+
+\usepackage{geometry} \usepackage{graphicx} \usepackage{xcolor} \usepackage{hyperref} \usepackage{listings} \usepackage{booktabs} \usepackage{array} \usepackage{float} \usepackage{fancyhdr} \usepackage{tikz} \usepackage{enumitem} \usepackage{caption} \usepackage{microtype}
+
+\usetikzlibrary{ arrows.meta, positioning, shapes.geometric, shapes.misc, fit, backgrounds, calc }
+\lstset{
+	inputencoding=utf8,
+	extendedchars=true,
+	literate=
+	{é}{{\'e}}1
+	{è}{{\`e}}1
+	{ê}{{\^e}}1
+	{ë}{{\"e}}1
+	{à}{{\`a}}1
+	{â}{{\^a}}1
+	{ù}{{\`u}}1
+	{û}{{\^u}}1
+	{ô}{{\^o}}1
+	{î}{{\^i}}1
+	{ï}{{\"i}}1
+	{ç}{{\c{c}}}1
+	{É}{{\'E}}1
+	{À}{{\`A}}1
+	{Ç}{{\c{C}}}1
+}
+
+% ================================================== % 2. CONFIGURATION DE LA PAGE % ==================================================
+
+\geometry{ left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm }
+
+\setlength{\parskip}{6pt} \setlength{\parindent}{0pt}
+
+% ================================================== % 3. COULEURS % ==================================================
+
+\definecolor{devblue}{RGB}{35,90,150} \definecolor{devgreen}{RGB}{40,130,90} \definecolor{devorange}{RGB}{220,130,40} \definecolor{lightgray}{RGB}{245,245,245} \definecolor{codegreen}{RGB}{0,120,70} \definecolor{codered}{RGB}{180,50,50}
+
+% ================================================== % 4. HYPERLIENS % ==================================================
+
+\hypersetup{ colorlinks=true, linkcolor=devblue, urlcolor=devblue, citecolor=devgreen, pdftitle={Projet DevOps GitOps Continuous Delivery}, pdfauthor={Rapport technique}, pdfsubject={Automatisation et livraison continue} }
+
+% ================================================== % 5. CONFIGURATION DES LISTINGS % ==================================================
+
+\lstdefinestyle{terminal}{ backgroundcolor=\color{black!5}, basicstyle=\ttfamily\small, breaklines=true, frame=single, rulecolor=\color{black!20}, columns=fullflexible, keepspaces=true, showstringspaces=false }
+
+\lstdefinestyle{python}{ backgroundcolor=\color{lightgray}, basicstyle=\ttfamily\small, keywordstyle=\color{devblue}\bfseries, commentstyle=\color{codegreen}, stringstyle=\color{codered}, breaklines=true, frame=single, showstringspaces=false }
+
+\lstdefinestyle{yaml}{ backgroundcolor=\color{lightgray}, basicstyle=\ttfamily\small, keywordstyle=\color{devblue}\bfseries, stringstyle=\color{codered}, breaklines=true, frame=single, showstringspaces=false }
+
+% ================================================== % 6. EN-TETE ET PIED DE PAGE % ==================================================
+
+\pagestyle{fancy} \fancyhf{}
+
+\fancyhead[L]{Projet DevOps et GitOps} \fancyhead[R]{Rapport technique}
+
+\fancyfoot[C]{\thepage}
+
+\setlength{\headheight}{15pt}
+
+% ================================================== % 7. DOCUMENT % ==================================================
+
+\begin{document}
+
+	% ================================================== % PAGE DE GARDE % ==================================================
+
+	\begin{titlepage}
+
+		\centering
+
+		\vspace*{1.5cm}
+
+		{\Large\bfseries PROJET PÉDAGOGIQUE DEVOPS ET GITOPS}
+
+		\vspace{1.5cm}
+
+		{\Huge\bfseries Du code au cluster : livraison continue, réconciliation et détection de dérive }
+
+		\vspace{1cm}
+
+		\begin{tikzpicture}[ node distance=0.8cm, box/.style={ draw, rounded corners, minimum width=3cm, minimum height=1cm, align=center }, arrow/.style={-{Stealth},thick} ]
+
+			\node[box,fill=devblue!10] (code) {Code source};
+
+			\node[box,fill=devgreen!10,right=of code] (docker) {Docker};
+
+			\node[box,fill=devorange!15,right=of docker] (cluster) {Kubernetes};
+
+			\draw[arrow] (code) -- (docker); \draw[arrow] (docker) -- (cluster);
+
+		\end{tikzpicture}
+
+		\vspace{2cm}
+
+		{\Large\bfseries Rapport technique détaillé}
+
+		\vspace{1cm}
+
+		\begin{tabular}{ll} Projet : & DevOps GitOps Continuous Delivery \\ Système : & Ubuntu 24.04 \\ Langage : & Python 3.12 \\ Framework : & Flask 3.1.1 \\ Conteneurisation : & Docker 29.1.3 \\ Orchestration : & Docker Compose 2.24.6 \end{tabular}
+
+		\vfill
+
+		{\large Année : 2026}
+
+	\end{titlepage}
+
+	% ================================================== % SOMMAIRE % ==================================================
+
+	\tableofcontents \listoffigures \listoftables
+
+	\clearpage
+
+	% ================================================== % CHAPITRE 1 % ==================================================
+
+	\chapter{Introduction générale}
+
+	\section{Contexte}
+
+	Les pratiques DevOps rapprochent les équipes de développement logiciel et les équipes responsables de l'exploitation des infrastructures.
+
+	Elles reposent sur l'automatisation des processus de développement, de test, de construction, de déploiement et de supervision.
+
+	Le projet intitulé \textit{DevOps GitOps Continuous Delivery} vise à construire progressivement une chaîne de livraison logicielle.
+
+	Les technologies utilisées comprennent Git, Python, Flask, Pytest, Docker et Docker Compose.
+
+	Les prochaines évolutions porteront sur GitHub Actions, Kubernetes et Argo CD.
+
+	\section{Problématique}
+
+	Une application fonctionnelle dans un environnement de développement ne garantit pas nécessairement son bon fonctionnement en production.
+
+	Les principales difficultés concernent :
+
+	\begin{itemize} \item Les différences entre environnements. \item La gestion des dépendances. \item Les erreurs de configuration. \item Les difficultés de déploiement. \item L'absence de tests automatisés. \item La dérive entre l'état souhaité et l'état réel. \end{itemize}
+
+	La problématique centrale est la suivante :
+
+	\begin{quote} Comment construire une chaîne automatisée permettant de passer du code source à une application conteneurisée, testée et déployable sur un cluster, tout en garantissant la cohérence entre l'état déclaré et l'état réel de l'infrastructure ? \end{quote}
+
+	\section{Objectifs pédagogiques}
+
+	Les objectifs sont :
+
+	\begin{enumerate} \item Comprendre le fonctionnement de Git. \item Développer une API avec Flask. \item Isoler les dépendances avec Python venv. \item Automatiser les tests avec Pytest. \item Construire une image Docker. \item Exécuter l'application avec Docker Compose. \item Automatiser les tests avec GitHub Actions. \item Déployer l'application sur Kubernetes. \item Mettre en place une réconciliation continue. \item Détecter les dérives de configuration. \item Étudier les mécanismes de retour arrière. \end{enumerate}
+
+	\section{Périmètre expérimental}
+
+	Les étapes effectivement réalisées sont :
+
+	\begin{itemize} \item Initialisation du dépôt Git local. \item Création de l'environnement Python. \item Développement de l'application Flask. \item Installation et utilisation de Pytest. \item Création des tests automatisés. \item Construction d'une image Docker. \item Exécution d'un conteneur Docker. \item Création du fichier Docker Compose. \item Validation de la configuration YAML. \item Démarrage du service avec Docker Compose. \end{itemize}
+
+	Les étapes GitHub Actions, Kubernetes et Argo CD constituent les perspectives du projet.
+
+	% ================================================== % CHAPITRE 2 % ==================================================
+
+	\chapter{Environnement technique}
+
+	\section{Environnement matériel et logiciel}
+
+	L'expérimentation a été réalisée sur un ordinateur Dell Inspiron 3847 fonctionnant sous Ubuntu 24.04.
+
+	\begin{table}[H]
+
+		\centering
+
+		\caption{Environnement technique} \label{tab:environnement}
+
+		\renewcommand{\arraystretch}{1.3}
+
+		\begin{tabular}{ll}
+
+			\toprule
+
+			\textbf{Composant} & \textbf{Version ou environnement} \\
+
+			\midrule
+
+			Système d'exploitation & Ubuntu 24.04 \\
+
+			Git & 2.43.0 \\
+
+			Python & 3.12 \\
+
+			Flask & 3.1.1 \\
+
+			Pytest & 9.2.0 \\
+
+			Docker Engine & 29.1.3 \\
+
+			Docker Compose & 2.24.6 \\
+
+			Éditeur & Visual Studio Code \\
+
+			\bottomrule
+
+		\end{tabular}
+
+	\end{table}
+
+	\section{Initialisation du projet}
+
+	Le répertoire principal est :
+
+	\begin{lstlisting}[style=terminal] ~/devops-gitops-continuous-delivery \end{lstlisting}
+
+	Le dépôt Git a été initialisé avec :
+
+	\begin{lstlisting}[style=terminal] git init \end{lstlisting}
+
+	La branche principale utilisée est \texttt{main}.
+
+	La commande suivante permet de vérifier l'état du dépôt :
+
+	\begin{lstlisting}[style=terminal] git status \end{lstlisting}
+
+	Le dépôt a été créé correctement.
+
+	\section{Organisation du projet}
+
+	L'arborescence comprend les répertoires suivants :
+
+	\begin{lstlisting}[style=terminal] devops-gitops-continuous-delivery/ | |-- application/ | |-- app.py | |-- requirements.txt | |-- docker/ | |-- Dockerfile | |-- docs/ | |-- .github/ | |-- workflows/ | |-- gitops/ | |-- kubernetes/ | |-- monitoring/ | |-- tests/ | |-- test_app.py | |-- .dockerignore |-- docker-compose.yml |-- .git/ |-- .venv/ \end{lstlisting}
+
+	Cette organisation sépare le code applicatif, les tests, les configurations Docker et les futurs éléments d'infrastructure.
+
+	% ================================================== % CHAPITRE 3 % ==================================================
+
+	\chapter{Développement de l'application Flask}
+
+	\section{Création de l'environnement virtuel}
+
+	Un environnement virtuel Python a été créé afin d'isoler les dépendances du projet.
+
+	\begin{lstlisting}[style=terminal] python3 -m venv .venv \end{lstlisting}
+
+	Son activation s'effectue avec :
+
+	\begin{lstlisting}[style=terminal] source .venv/bin/activate \end{lstlisting}
+
+	L'interpréteur Python utilisé est :
+
+	\begin{lstlisting}[style=terminal] /home/dell/devops-gitops-continuous-delivery/ .venv/bin/python \end{lstlisting}
+
+	\section{Installation de Flask}
+
+	Les dépendances sont installées avec :
+
+	\begin{lstlisting}[style=terminal] pip install -r application/requirements.txt \end{lstlisting}
+
+	La version de Flask vérifiée est 3.1.1.
+
+	\section{Présentation de l'application}
+
+	L'application expose trois endpoints HTTP.
+
+	\begin{table}[H]
+
+		\centering
+
+		\caption{Endpoints de l'application}
+
+		\begin{tabular}{lll}
+
+			\toprule
+
+			\textbf{Endpoint} & \textbf{Fonction} & \textbf{Résultat attendu} \\
+
+			\midrule
+
+			/ & Accueil & Application running \\
+
+			/health & Contrôle de santé & healthy \\
+
+			/version & Version & 1.0.0 \\
+
+			\bottomrule
+
+		\end{tabular}
+
+	\end{table}
+
+	L'endpoint \texttt{/} retourne les informations générales de l'application.
+
+	L'endpoint \texttt{/health} permet de vérifier que le service répond correctement.
+
+	L'endpoint \texttt{/version} retourne la version applicative.
+
+	Ces endpoints constituent une première base pour les futurs contrôles de santé Kubernetes.
+
+	% ================================================== % CHAPITRE 4 % ==================================================
+
+	\chapter{Tests automatisés avec Pytest}
+
+	\section{Installation de Pytest}
+
+	Pytest a été installé avec :
+
+	\begin{lstlisting}[style=terminal] pip install pytest \end{lstlisting}
+
+	\section{Création des tests}
+
+	Le fichier utilisé est :
+
+	\begin{lstlisting}[style=terminal] tests/test_app.py \end{lstlisting}
+
+	Il contient trois tests fonctionnels.
+
+	Le décorateur \texttt{@pytest.fixture} permet de préparer un client Flask réutilisable.
+
+	Le mode test est activé avec :
+
+	\begin{lstlisting}[style=python] app.config["TESTING"] = True \end{lstlisting}
+
+	\section{Exécution des tests}
+
+	La commande utilisée est :
+
+	\begin{lstlisting}[style=terminal] python -m pytest -v \end{lstlisting}
+
+	Les résultats obtenus sont :
+
+	\begin{table}[H]
+
+		\centering
+
+		\caption{Résultats des tests Pytest}
+
+		\begin{tabular}{lll}
+
+			\toprule
+
+			\textbf{Test} & \textbf{Description} & \textbf{Résultat} \\
+
+			\midrule
+
+			test-home & Vérification de l'accueil & PASSED \\
+
+			test-health & Vérification de santé & PASSED \\
+
+			test-version & Vérification de version & PASSED \\
+
+			\midrule
+
+			Total & 3 tests & 3 réussis \\
+
+			\bottomrule
+
+		\end{tabular}
+
+	\end{table}
+
+	\section{Interprétation}
+
+	Les trois tests ont réussi.
+
+	Cela démontre que les endpoints testés retournent les données attendues selon les assertions définies.
+
+	Cette étape constitue une première barrière de qualité avant la conteneurisation.
+
+	% ================================================== % CHAPITRE 5 % ==================================================
+
+	\chapter{Conteneurisation avec Docker}
+
+	\section{Vérification de Docker}
+
+	La version détectée est :
+
+	\begin{lstlisting}[style=terminal] Docker version 29.1.3 \end{lstlisting}
+
+	Le service Docker a été vérifié avec :
+
+	\begin{lstlisting}[style=terminal] sudo systemctl status docker \end{lstlisting}
+
+	Son état était :
+
+	\begin{lstlisting}[style=terminal] Active: active (running) \end{lstlisting}
+
+	\section{Gestion des permissions}
+
+	Une erreur de permission a été rencontrée :
+
+	\begin{lstlisting}[style=terminal] permission denied while trying to connect to the Docker API \end{lstlisting}
+
+	Le problème provenait de l'absence de l'utilisateur dans le groupe Linux \texttt{docker}.
+
+	La correction a été effectuée avec :
+
+	\begin{lstlisting}[style=terminal] sudo usermod -aG docker dell \end{lstlisting}
+
+	Puis :
+
+	\begin{lstlisting}[style=terminal] newgrp docker \end{lstlisting}
+
+	La commande suivante a ensuite fonctionné :
+
+	\begin{lstlisting}[style=terminal] docker ps \end{lstlisting}
+
+	\textbf{Remarque de sécurité :} l'appartenance au groupe Docker donne des privilèges très élevés sur la machine hôte. Elle doit être réservée aux utilisateurs de confiance.
+
+	\section{Création du Dockerfile}
+
+	Le fichier \texttt{docker/Dockerfile} contient :
+
+	\begin{lstlisting}[style=python] FROM python:3.12-slim
+
+		WORKDIR /app
+
+		COPY application/requirements.txt requirements.txt
+
+		RUN pip install --no-cache-dir -r requirements.txt
+
+		COPY application/ .
+
+		EXPOSE 5000
+
+		CMD ["python", "app.py"] \end{lstlisting}
+
+	\section{Explication des instructions}
+
+	\begin{itemize}
+
+		\item \texttt{FROM} : définit l'image de base.
+
+		\item \texttt{WORKDIR} : définit le répertoire de travail du conteneur.
+
+		\item \texttt{COPY} : copie les fichiers nécessaires.
+
+		\item \texttt{RUN} : installe les dépendances.
+
+		\item \texttt{EXPOSE} : documente le port utilisé.
+
+		\item \texttt{CMD} : définit la commande de démarrage.
+
+	\end{itemize}
+
+	\section{Fichier .dockerignore}
+
+	Le fichier \texttt{.dockerignore} contient :
+
+	\begin{lstlisting}[style=terminal] .venv/ .git/ .pytest_cache/ pycache/ *.pyc .env .vscode/ \end{lstlisting}
+
+	Il permet d'exclure du contexte de construction les fichiers inutiles ou locaux.
+
+	\section{Construction de l'image Docker}
+
+	La commande utilisée est :
+
+	\begin{lstlisting}[style=terminal] docker build
+		-f docker/Dockerfile
+		-t devops-gitops-demo:v1 . \end{lstlisting}
+
+	La construction s'est terminée avec succès.
+
+	L'identifiant obtenu était :
+
+	\begin{lstlisting}[style=terminal] 3662234cc523 \end{lstlisting}
+
+	Le résultat était :
+
+	\begin{lstlisting}[style=terminal] Successfully built 3662234cc523
+
+		Successfully tagged devops-gitops-demo:v1 \end{lstlisting}
+
+	\section{Processus de construction}
+
+	\begin{figure}[H]
+
+		\centering
+
+		\begin{tikzpicture}[ node distance=0.85cm, box/.style={ draw, rounded corners, minimum width=7cm, minimum height=0.8cm, align=center }, arrow/.style={-{Stealth},thick} ]
+
+			\node[box,fill=blue!10] (source) {Code source Flask};
+
+			\node[box,fill=green!10,below=of source] (requirements) {requirements.txt};
+
+			\node[box,fill=orange!15,below=of requirements] (dockerfile) {Dockerfile};
+
+			\node[box,fill=purple!10,below=of dockerfile] (build) {Docker Build};
+
+			\node[box,fill=red!10,below=of build] (image) {Image devops-gitops-demo:v1};
+
+			\draw[arrow] (source) -- (requirements); \draw[arrow] (requirements) -- (dockerfile); \draw[arrow] (dockerfile) -- (build); \draw[arrow] (build) -- (image);
+
+		\end{tikzpicture}
+
+		\caption{Processus de construction de l'image Docker}
+
+	\end{figure}
+
+	% ================================================== % CHAPITRE 6 % ==================================================
+
+	\chapter{Exécution du conteneur Docker}
+
+	\section{Démarrage}
+
+	Le conteneur a été démarré avec :
+
+	\begin{lstlisting}[style=terminal] docker run -d
+		-p 5000:5000
+		--name devops-demo
+		devops-gitops-demo:v1 \end{lstlisting}
+
+	L'option \texttt{-d} permet l'exécution en arrière-plan.
+
+	L'option \texttt{-p 5000:5000} associe le port 5000 de l'hôte au port 5000 du conteneur.
+
+	\section{Vérification}
+
+	La commande suivante a été utilisée :
+
+	\begin{lstlisting}[style=terminal] docker ps \end{lstlisting}
+
+	Le résultat confirmait :
+
+	\begin{lstlisting}[style=terminal] IMAGE: devops-gitops-demo:v1 COMMAND: python app.py STATUS: Up PORTS: 5000:5000 NAME: devops-demo \end{lstlisting}
+
+	\section{Consultation des journaux}
+
+	La commande utilisée est :
+
+	\begin{lstlisting}[style=terminal] docker logs devops-demo \end{lstlisting}
+
+	Flask indiquait :
+
+	\begin{lstlisting}[style=terminal] Serving Flask app 'app' Debug mode: off Running on all addresses (0.0.0.0) Running on http://127.0.0.1:5000 \end{lstlisting}
+
+	Les requêtes HTTP enregistrées étaient :
+
+	\begin{lstlisting}[style=terminal] GET / HTTP/1.1 200 GET /health HTTP/1.1 200 GET /version HTTP/1.1 200 \end{lstlisting}
+
+	Les codes HTTP 200 indiquent que les requêtes ont été traitées avec succès.
+
+	\section{Architecture d'exécution}
+
+	\begin{figure}[H]
+
+		\centering
+
+		\begin{tikzpicture}[ node distance=1cm, box/.style={ draw, rounded corners, minimum width=4cm, minimum height=0.9cm, align=center }, arrow/.style={-{Stealth},thick} ]
+
+			\node[box,fill=blue!10] (host) {Ordinateur Ubuntu};
+
+			\node[box,fill=green!10,below=of host] (docker) {Moteur Docker};
+
+			\node[box,fill=orange!15,below=of docker] (container) {Conteneur Flask};
+
+			\node[box,fill=purple!10,below=of container] (app) {Application Python};
+
+			\node[box,fill=red!10,right=3cm of container] (client) {Navigateur / curl};
+
+			\draw[arrow] (host) -- (docker); \draw[arrow] (docker) -- (container); \draw[arrow] (container) -- (app);
+
+			\draw[arrow] (client) -- node[above]{HTTP : port 5000} (container);
+
+		\end{tikzpicture}
+
+		\caption{Architecture d'exécution Docker}
+
+	\end{figure}
+
+	% ================================================== % CHAPITRE 7 % ==================================================
+
+	\chapter{Orchestration avec Docker Compose}
+
+	\section{Présentation}
+
+	Docker Compose permet de décrire les services d'une application dans un fichier YAML.
+
+	Il facilite la gestion des conteneurs et la reproductibilité de leur configuration.
+
+	\section{Création du fichier YAML}
+
+	Le fichier \texttt{docker-compose.yml} se trouve à la racine du projet.
+
+	Son contenu est :
+
+	\begin{lstlisting}[style=yaml] services: app: build: context: . dockerfile: docker/Dockerfile image: devops-gitops-demo:v1 container_name: devops-demo-compose ports: - "5000:5000" restart: unless-stopped \end{lstlisting}
+
+	\section{Analyse de la configuration}
+
+	\begin{description}
+
+		\item[services] Déclare les services de l'application.
+
+		\item[app] Identifie le service Flask.
+
+		\item[build] Décrit la construction de l'image.
+
+		\item[context] Définit la racine du projet comme contexte.
+
+		\item[dockerfile] Indique l'emplacement du Dockerfile.
+
+		\item[image] Définit le nom et le tag de l'image.
+
+		\item[container-name] Définit le nom du conteneur.
+
+		\item[ports] Associe le port 5000 de l'hôte au port 5000 du conteneur.
+
+		\item[restart] Configure le redémarrage automatique, sauf lorsque le conteneur est arrêté manuellement.
+
+	\end{description}
+
+	\section{Validation YAML}
+
+	La commande utilisée est :
+
+	\begin{lstlisting}[style=terminal] docker compose config \end{lstlisting}
+
+	La configuration a été interprétée correctement.
+
+	Docker Compose a identifié le service app, le Dockerfile, l'image, le port et le réseau par défaut.
+
+	\section{Démarrage du service}
+
+	L'ancien conteneur a été arrêté et supprimé :
+
+	\begin{lstlisting}[style=terminal] docker stop devops-demo
+
+		docker rm devops-demo \end{lstlisting}
+
+	Le service a ensuite été démarré avec :
+
+	\begin{lstlisting}[style=terminal] docker compose up -d \end{lstlisting}
+
+	Le résultat obtenu indiquait :
+
+	\begin{lstlisting}[style=terminal] Network created
+
+		Container devops-demo-compose Started \end{lstlisting}
+
+	\section{Vérification}
+
+	La commande :
+
+	\begin{lstlisting}[style=terminal] docker compose ps \end{lstlisting}
+
+	a retourné :
+
+	\begin{lstlisting}[style=terminal] NAME: devops-demo-compose IMAGE: devops-gitops-demo:v1 COMMAND: python app.py SERVICE: app STATUS: Up PORTS: 5000:5000 \end{lstlisting}
+
+	Cette sortie confirme que le service est actuellement actif.
+
+	% ================================================== % CHAPITRE 8 % ==================================================
+
+	\chapter{Architecture globale réalisée}
+
+	\section{Chaîne de traitement}
+
+	Les étapes réalisées sont représentées dans la figure suivante.
+
+	\begin{figure}[H]
+
+		\centering
+
+		\begin{tikzpicture}[ node distance=0.75cm, process/.style={ draw, rounded corners, minimum width=7cm, minimum height=0.75cm, align=center, font=\small }, arrow/.style={-{Stealth},thick} ]
+
+			\node[process,fill=blue!10] (git) {Dépôt Git local};
+
+			\node[process,fill=green!10,below=of git] (python) {Application Python / Flask};
+
+			\node[process,fill=orange!15,below=of python] (test) {Tests automatisés Pytest};
+
+			\node[process,fill=purple!10,below=of test] (dockerfile) {Construction Dockerfile};
+
+			\node[process,fill=red!10,below=of dockerfile] (image) {Image Docker};
+
+			\node[process,fill=yellow!20,below=of image] (compose) {Docker Compose};
+
+			\node[process,fill=cyan!15,below=of compose] (service) {Application accessible sur le port 5000};
+
+			\draw[arrow] (git) -- (python); \draw[arrow] (python) -- (test); \draw[arrow] (test) -- (dockerfile); \draw[arrow] (dockerfile) -- (image); \draw[arrow] (image) -- (compose); \draw[arrow] (compose) -- (service);
+
+		\end{tikzpicture}
+
+		\caption{Chaîne DevOps expérimentée}
+
+	\end{figure}
+
+	\section{Architecture logicielle}
+
+	L'architecture actuelle comprend :
+
+	\begin{itemize} \item Une application web Flask. \item Un environnement Python isolé. \item Une suite de tests Pytest. \item Une image Docker. \item Un conteneur applicatif. \item Une configuration Docker Compose. \end{itemize}
+
+	Cette organisation fournit une base reproductible pour les futures étapes de livraison continue.
+
+	% ================================================== % CHAPITRE 9 % ==================================================
+
+	\chapter{Difficultés rencontrées et solutions}
+
+	\section{Erreur de syntaxe Python}
+
+	Une erreur de syntaxe a été rencontrée dans le fichier de tests.
+
+	Le problème provenait de l'écriture du décorateur et de la fonction sur une même ligne.
+
+	La forme incorrecte était :
+
+	\begin{lstlisting}[style=python] @pytest.fixture def client(): \end{lstlisting}
+
+	La correction a consisté à séparer les deux lignes :
+
+	\begin{lstlisting}[style=python] @pytest.fixture def client(): ... \end{lstlisting}
+
+	Après correction, les trois tests ont réussi.
+
+	\section{Problème de permissions Docker}
+
+	L'erreur \texttt{permission denied} provenait de l'absence de l'utilisateur dans le groupe Docker.
+
+	La correction a été réalisée avec :
+
+	\begin{lstlisting}[style=terminal] sudo usermod -aG docker dell
+
+		newgrp docker \end{lstlisting}
+
+	\section{Problème Docker Compose}
+
+	Initialement, la commande :
+
+	\begin{lstlisting}[style=terminal] docker compose version \end{lstlisting}
+
+	retournait une erreur indiquant que la sous-commande Compose était inconnue.
+
+	Le plugin Docker Compose V2 a ensuite été installé.
+
+	La version détectée était 2.24.6.
+
+	\section{Erreur YAML}
+
+	Une erreur de syntaxe YAML a été rencontrée :
+
+	\begin{lstlisting}[style=terminal] yaml: mapping values are not allowed in this context \end{lstlisting}
+
+	Le problème provenait de la mauvaise organisation des retours à la ligne et de l'indentation.
+
+	La correction a consisté à rétablir une structure YAML correctement indentée.
+
+	La commande suivante a ensuite validé le fichier :
+
+	\begin{lstlisting}[style=terminal] docker compose config \end{lstlisting}
+
+	\section{Principaux enseignements}
+
+	Les difficultés rencontrées ont permis de travailler sur plusieurs notions :
+
+	\begin{itemize} \item La syntaxe Python. \item Les environnements virtuels. \item Les permissions Linux. \item Le fonctionnement de Docker. \item Les plugins Docker. \item La syntaxe YAML. \item La validation des configurations. \end{itemize}
+
+	% ================================================== % CHAPITRE 10 % ==================================================
+
+	\chapter{Perspectives : vers une architecture GitOps}
+
+	\section{Automatisation avec GitHub Actions}
+
+	La prochaine évolution consiste à automatiser les tests et la construction Docker.
+
+	\begin{figure}[H]
+
+		\centering
+
+		\begin{tikzpicture}[ node distance=0.7cm, box/.style={ draw, rounded corners, minimum width=2.8cm, minimum height=0.85cm, align=center, font=\small }, arrow/.style={-{Stealth},thick} ]
+
+			\node[box,fill=blue!10] (push) {Git Push};
+
+			\node[box,fill=green!10,right=of push] (actions) {GitHub Actions};
+
+			\node[box,fill=orange!15,right=of actions] (pytest) {Tests Pytest};
+
+			\node[box,fill=purple!10,below=of pytest] (build) {Docker Build};
+
+			\node[box,fill=red!10,left=of build] (registry) {Container Registry};
+
+			\draw[arrow] (push) -- (actions); \draw[arrow] (actions) -- (pytest); \draw[arrow] (pytest) -- (build); \draw[arrow] (build) -- (registry);
+
+		\end{tikzpicture}
+
+		\caption{Pipeline CI/CD envisagé}
+
+	\end{figure}
+
+	Le workflow devra :
+
+	\begin{enumerate} \item Récupérer le code source. \item Installer Python. \item Installer les dépendances. \item Exécuter les tests Pytest. \item Construire l'image Docker. \item Publier l'image dans un registre. \end{enumerate}
+
+	\section{Déploiement Kubernetes}
+
+	Kubernetes constituera l'étape suivante pour l'orchestration des conteneurs.
+
+	Les ressources envisagées sont :
+
+	\begin{itemize} \item Deployment. \item Service. \item ConfigMap. \item Secret. \item Liveness Probe. \item Readiness Probe. \end{itemize}
+
+	Le Deployment permettra de déclarer le nombre de réplicas et la version souhaitée de l'application.
+
+	Le Service permettra de rendre l'application accessible à l'intérieur du cluster.
+
+	\section{GitOps avec Argo CD}
+
+	Argo CD permettra de mettre en oeuvre la réconciliation continue.
+
+	Git sera utilisé comme source de vérité de l'état souhaité.
+
+	Le contrôleur Argo CD comparera périodiquement l'état déclaré dans Git avec l'état observé dans Kubernetes.
+
+	\begin{figure}[H]
+
+		\centering
+
+		\begin{tikzpicture}[ node distance=1cm, box/.style={ draw, rounded corners, minimum width=3.3cm, minimum height=1.2cm, align=center }, arrow/.style={-{Stealth},thick} ]
+
+			\node[box,fill=blue!10] (git) {Dépôt Git\État souhaité};
+
+			\node[box,fill=orange!15,right=of git] (argo) {Argo CD\Contrôleur GitOps};
+
+			\node[box,fill=green!10,right=of argo] (kube) {Cluster Kubernetes\État réel};
+
+			\draw[arrow] (git) -- node[above]{Configurations} (argo);
+
+			\draw[arrow] (argo) -- node[above]{Synchronisation} (kube);
+
+			\draw[arrow,bend right=25] (kube.south) to node[below]{État observé} (argo.south);
+
+		\end{tikzpicture}
+
+		\caption{Principe de réconciliation GitOps}
+
+	\end{figure}
+
+	\section{Détection de dérive}
+
+	Une dérive apparaît lorsque l'état réel du cluster diffère de l'état déclaré dans Git.
+
+	Par exemple, si le nombre de réplicas déclaré est de trois et que l'état réel est différent, une divergence peut être détectée.
+
+	Argo CD permet d'identifier les différences entre les configurations déclarées et les ressources observées.
+
+	Selon la configuration choisie, une synchronisation automatique peut rétablir l'état souhaité.
+
+	\section{Retour arrière}
+
+	Le retour arrière consiste à revenir à une version précédemment validée.
+
+	Dans une approche GitOps, une méthode consiste à restaurer dans Git une version antérieure des manifestes Kubernetes.
+
+	Argo CD peut ensuite synchroniser le cluster avec cette version.
+
+	Cette stratégie permet de conserver une trace des modifications et de faciliter la reproductibilité des déploiements.
+
+	% ================================================== % CHAPITRE 11 % ==================================================
+
+	\chapter{Analyse critique et recommandations}
+
+	\section{Bilan des réalisations}
+
+	\begin{table}[H]
+
+		\centering
+
+		\caption{État d'avancement du projet}
+
+		\begin{tabular}{lll}
+
+			\toprule
+
+			\textbf{Composant} & \textbf{Résultat} & \textbf{État} \
+
+			\midrule
+
+			Git local & Dépôt initialisé & Réalisé \
+
+			Python venv & Environnement créé & Réalisé \
+
+			Flask & Application développée & Réalisé \
+
+			Pytest & Trois tests réussis & Réalisé \
+
+			Dockerfile & Image construite & Réalisé \
+
+			Docker Engine & Conteneur opérationnel & Réalisé \
+
+			Docker Compose & Service démarré & Réalisé \
+
+			GitHub Actions & Pipeline CI & À réaliser \
+
+			Kubernetes & Déploiement & À réaliser \
+
+			Argo CD & Réconciliation GitOps & À réaliser \
+
+			Monitoring & Supervision & À réaliser \
+
+			Rollback & Retour arrière & À réaliser \
+
+			\bottomrule
+
+		\end{tabular}
+
+	\end{table}
+
+	\section{Améliorations techniques}
+
+	Avant une utilisation en production, plusieurs améliorations seront nécessaires :
+
+	\begin{itemize}
+
+		\item Utiliser un serveur WSGI adapté, tel que Gunicorn, plutôt que le serveur de développement Flask.
+
+		\item Exécuter l'application avec un utilisateur non privilégié dans le conteneur.
+
+		\item Ajouter des tests d'intégration.
+
+		\item Ajouter un contrôle de qualité du code.
+
+		\item Utiliser des tags d'image immuables.
+
+		\item Ajouter des vérifications de sécurité.
+
+		\item Mettre en place une gestion sécurisée des secrets.
+
+		\item Ajouter des probes Kubernetes.
+
+		\item Mettre en place une supervision et une centralisation des journaux.
+
+	\end{itemize}
+
+	% ================================================== % CONCLUSION % ==================================================
+
+	\chapter*{Conclusion générale}
+
+	\addcontentsline{toc}{chapter}{Conclusion générale}
+
+	Ce projet pédagogique a permis de mettre en oeuvre les premières étapes d'une chaîne DevOps.
+
+	L'expérience a commencé par l'initialisation d'un dépôt Git et la préparation d'un environnement Python isolé.
+
+	Une application web Flask a ensuite été développée et validée avec trois tests automatisés Pytest.
+
+	La conteneurisation a été réalisée à l'aide d'un Dockerfile basé sur Python 3.12-slim.
+
+	L'image obtenue a été exécutée dans un conteneur Docker.
+
+	Enfin, Docker Compose a permis de décrire et de démarrer le service à partir d'une configuration YAML déclarative.
+
+	Cette expérience a permis de comprendre l'importance de l'automatisation, de la reproductibilité et de la validation des configurations.
+
+	La prochaine étape consistera à automatiser la chaîne avec GitHub Actions, puis à déployer l'application sur Kubernetes.
+
+	L'intégration d'Argo CD permettra ensuite d'étudier concrètement la réconciliation continue, la détection de dérive et le retour arrière.
+
+	Le projet constitue ainsi une base expérimentale pour comprendre le passage d'une application développée localement vers une infrastructure orchestrée selon les principes GitOps.
+
+	% ================================================== % ANNEXES % ==================================================
+
+	\appendix
+
+	\chapter{Commandes principales utilisées}
+
+	\section{Git}
+
+	\begin{lstlisting}[style=terminal] git init git status git branch \end{lstlisting}
+
+	\section{Python et Flask}
+
+	\begin{lstlisting}[style=terminal] python3 -m venv .venv
+
+		source .venv/bin/activate
+
+		pip install -r application/requirements.txt
+
+		python application/app.py \end{lstlisting}
+
+	\section{Tests}
+
+	\begin{lstlisting}[style=terminal] python -m pytest -v \end{lstlisting}
+
+	\section{Docker}
+
+	\begin{lstlisting}[style=terminal] docker --version
+
+		docker ps
+
+		docker build
+		-f docker/Dockerfile
+		-t devops-gitops-demo:v1 .
+
+		docker images
+
+		docker logs devops-demo \end{lstlisting}
+
+	\section{Docker Compose}
+
+	\begin{lstlisting}[style=terminal] docker compose version
+
+		docker compose config
+
+		docker compose up -d
+
+		docker compose ps
+
+		docker compose logs app \end{lstlisting}
+
+	\section{Tests HTTP}
+
+	\begin{lstlisting}[style=terminal] curl http://localhost:5000/
+
+		curl http://localhost:5000/health
+
+		curl http://localhost:5000/version \end{lstlisting}
+
+\end{document}

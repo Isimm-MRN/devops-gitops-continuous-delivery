@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: devops-gitops-demo:v1
+    container_name: devops-demo-compose
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

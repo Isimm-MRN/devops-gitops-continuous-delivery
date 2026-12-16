@@ -1,0 +1,35 @@
+# Environnement Python
+.venv/
+venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.py[cod]
+*.so
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Variables d'environnement et secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+
+# Fichiers LaTeX temporaires
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
