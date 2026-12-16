@@ -2,13 +2,6 @@ from flask import Flask, jsonify
 
 app = Flask(__name__)
 
-@app.route("/")
-def home():
-    return jsonify({
-        "application": "DevOps GitOps Demo",
-        "version": "1.0.0",
-        "status": "running"
-    })
 
 @app.route("/health")
 def health():
@@ -16,11 +9,15 @@ def health():
         "status": "healthy"
     })
 
+
 @app.route("/version")
 def version():
     return jsonify({
-        "version": "1.0.0"
+        "application": "Flask GitOps Demo",
+        "version": "2.0.0",
+        "deployment": "success"
     })
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
