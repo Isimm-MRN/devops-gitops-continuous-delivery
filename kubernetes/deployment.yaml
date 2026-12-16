@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: flask-container
-          image: ghcr.io/isimm-mrn/devops-gitops-continuous-delivery:latest
+          image: ghcr.io/isimm-mrn/devops-gitops-continuous-delivery:sha-6ecfc9a
           imagePullPolicy: Always
 
           ports:
