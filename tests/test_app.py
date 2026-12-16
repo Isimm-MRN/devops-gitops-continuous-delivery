@@ -14,8 +14,8 @@ def test_home(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json["application"] == "DevOps GitOps Demo"
-    assert response.json["version"] == "1.0.0"
+    assert response.json["application"] == "Flask GitOps Demo"
+    assert response.json["version"] == "2.0.0"
     assert response.json["status"] == "running"
 
 
@@ -30,4 +30,4 @@ def test_version(client):
     response = client.get("/version")
 
     assert response.status_code == 200
-    assert response.json["version"] == "1.0.0"
+    assert response.json["version"] == "2.0.0"
